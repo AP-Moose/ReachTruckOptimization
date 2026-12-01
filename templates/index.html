@@ -239,6 +239,145 @@
             padding: 2px 5px;
         }
 
+        .reach {
+            margin-top: 34px;
+            padding-top: 26px;
+            border-top: 1px solid var(--line);
+            display: grid;
+            gap: 14px;
+        }
+
+        .reach h3 {
+            margin: 0;
+            font-size: 1.35rem;
+            line-height: 1.15;
+        }
+
+        .reach .helper {
+            margin: 0;
+        }
+
+        .locate-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .locate-row label {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            min-height: 48px;
+            border: 1px solid var(--line);
+            background: var(--white);
+            color: var(--ink);
+            padding: 0 14px;
+            font: 1.05rem/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            letter-spacing: 0.06em;
+            outline: none;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.16);
+        }
+
+        .nearest {
+            display: grid;
+            grid-template-columns: 40px 1fr;
+            gap: 12px;
+            align-items: center;
+            border-left: 4px solid var(--good);
+            background: var(--white);
+            padding: 12px 14px;
+        }
+
+        .nearest-badge {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--accent);
+            color: var(--white);
+            font-weight: 800;
+        }
+
+        .nearest strong {
+            display: block;
+            font-size: 1.08rem;
+            line-height: 1.25;
+        }
+
+        .nearest span {
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .overview {
+            border: 1px solid var(--line);
+            background: var(--white);
+            padding: 6px;
+        }
+
+        .overview-map {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .ov-floor { fill: #f3f6f4; }
+        .ov-wall { fill: #cfd8d2; }
+        .ov-aisle { fill: #c3cdc6; }
+        .ov-aisle.marked { fill: #7d8c83; }
+        .ov-tick { fill: var(--muted); font-size: 10px; font-weight: 700; }
+        .ov-label { fill: var(--ink); font-size: 10px; font-weight: 700; }
+        .ov-link { fill: none; stroke: var(--good); stroke-width: 2; stroke-dasharray: 4 3; stroke-linejoin: round; }
+        .ov-reach rect { fill: var(--accent); stroke: var(--white); stroke-width: 1.5; }
+        .ov-reach.nearest rect { stroke: var(--good); stroke-width: 2.5; }
+        .ov-glyph { fill: var(--white); font-size: 9px; font-weight: 800; }
+        .ov-you circle { fill: var(--good); stroke: var(--white); stroke-width: 1.5; }
+        .ov-you .ov-you-ring { fill: rgba(25, 118, 79, 0.18); stroke: none; }
+
+        .reach-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .reach-list li {
+            border-top: 2px solid var(--line);
+            padding-top: 10px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .reach-list li.is-nearest {
+            border-top-color: var(--good);
+        }
+
+        .reach-list strong {
+            display: block;
+            color: var(--ink);
+        }
+
+        .status {
+            color: var(--good);
+            font-weight: 700;
+        }
+
+        .status.busy {
+            color: var(--muted);
+        }
+
         @media (max-width: 860px) {
             .shell {
                 grid-template-columns: 1fr;
@@ -269,7 +408,7 @@
             <div class="rules" aria-label="How it works">
                 <div class="rule">
                     <div class="rule-number">1</div>
-                    <div><strong>Add pallet locations</strong><span>Use aisle and bay pairs from the warehouse layout.</span></div>
+                    <div><strong>Add pallet locations</strong><span>Use 5-digit codes: 2-digit aisle, then 3-digit bay.</span></div>
                 </div>
                 <div class="rule">
                     <div class="rule-number">2</div>
@@ -287,7 +426,7 @@
                 <p class="section-label">Input</p>
                 <h2 id="form-title">Paste the pallet drop list</h2>
                 <p class="helper">
-                    Type each location as <code>aisle,bay</code>. Separate locations with spaces or new lines. Endcaps use labels like <code>EC1</code> or <code>EC2</code>.
+                    Type each location as 5 digits: 2-digit aisle, then 3-digit bay. Aisle 7, Bay 2 is <code>07002</code>. Separate locations with spaces or new lines. Endcaps still use <code>aisle,bay</code>, like <code>3,EC2</code>.
                 </p>
 
                 {% if error_messages %}
@@ -301,20 +440,63 @@
                 </div>
                 {% endif %}
 
-                <form method="POST">
+                <form method="POST" id="route-form">
                     <label for="pallet_list">Pallet locations</label>
-                    <textarea name="pallet_list" id="pallet_list" placeholder="Example: {{ example_input }}" required>{{ pallet_list or '' }}</textarea>
+                    <textarea name="pallet_list" id="pallet_list" placeholder="Example: {{ example_input }}" autocapitalize="characters" autocomplete="off" spellcheck="false" required>{{ pallet_list or '' }}</textarea>
 
                     <div class="format" aria-label="Input format">
-                        <div class="format-item"><strong>Standard bay</strong><span><code>12,8</code></span></div>
+                        <div class="format-item"><strong>Aisle 7, Bay 2</strong><span><code>07002</code></span></div>
                         <div class="format-item"><strong>Endcap</strong><span><code>3,EC2</code></span></div>
-                        <div class="format-item"><strong>Multiple stops</strong><span><code>1,5 2,7 3,EC2</code></span></div>
+                        <div class="format-item"><strong>Multiple stops</strong><span><code>01005 02007 44012</code></span></div>
                     </div>
 
                     <div class="actions">
-                        <button type="submit">Optimize route</button>
+                        <button type="submit" name="action" value="optimize">Optimize route</button>
                         <button class="secondary-action" type="button" id="fill-example">Use example</button>
                     </div>
+
+                    <section class="reach" id="nearest-reach" aria-labelledby="reach-title">
+                        <h3 id="reach-title">Nearest reach</h3>
+                        <p class="helper">Enter where you are to see the closest available reach truck. You and the reach trucks show on the map.</p>
+
+                        {% if locate_error %}
+                        <div class="errors" role="alert">
+                            <p>Check your location:</p>
+                            <ul><li>{{ locate_error }}</li></ul>
+                        </div>
+                        {% endif %}
+
+                        <div class="locate-row">
+                            <div>
+                                <label for="current_location">Where are you?</label>
+                                <input type="text" name="current_location" id="current_location" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Example: {{ example_current }}" value="{{ current_location_raw or '' }}">
+                            </div>
+                            <button class="secondary-action" type="submit" name="action" value="locate" id="find-reach" formnovalidate>Find nearest reach</button>
+                        </div>
+
+                        {% if nearest_reach %}
+                        <div class="nearest" role="status">
+                            <div class="nearest-badge" aria-hidden="true">R</div>
+                            <div>
+                                <strong>{{ nearest_reach.name }} is closest: {{ nearest_reach.label }}</strong>
+                                <span>{{ nearest_reach.gap_label|capitalize }} from {{ current.code or current.label }} ({{ current.label }}) · {{ nearest_reach.status_label }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="overview">
+                            {{ overview_svg|safe }}
+                        </div>
+
+                        <ul class="reach-list" aria-label="Reach trucks">
+                            {% for truck in reach_trucks %}
+                            <li class="{{ 'is-nearest' if truck.nearest else '' }}">
+                                <strong>{{ truck.name }} · {{ truck.label }}</strong>
+                                <span class="status{{ '' if truck.available else ' busy' }}">{{ truck.status_label }}</span>{% if truck.gap_label %} · {{ truck.gap_label }}{% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
                 </form>
             </div>
         </section>
@@ -327,6 +509,17 @@
             textarea.value = example;
             textarea.focus();
         });
+
+        // Enter in the location field looks up the nearest reach instead of running the optimizer.
+        document.getElementById('current_location').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                document.getElementById('find-reach').click();
+            }
+        });
+        {% if current or locate_error %}
+        document.getElementById('nearest-reach').scrollIntoView({ block: 'start' });
+        {% endif %}
     </script>
 </body>
 </html>

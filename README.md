@@ -121,8 +121,10 @@ warehouse-route-optimization/
 
 3. **Input Pallet List**
 
-   - Enter the list of pallets in the specified format: `aisle,bay` separated by spaces.
-     - Example: `1,5 2,7 3,EC2`
+   - Enter each pallet location as 5 digits: 2-digit aisle, then 3-digit bay, zero padded. Separate locations with spaces or new lines.
+     - Example: `07002` is Aisle 7, Bay 2. `01005 02007 44012` is three stops.
+     - Endcaps and wall locations use `aisle,bay`, for example `3,EC2`.
+   - Optional: enter where you are under **Nearest reach** to see the closest available reach truck on the store map.
 
 4. **View Optimization Results**
 
@@ -138,6 +140,15 @@ warehouse-route-optimization/
    - **Red Circle**: Final destination.
    - **Blue Lines**: Path taken by the reach truck.
    - **Rectangles**: Bays and aisles in the warehouse.
+   - **Square "R" markers**: Reach trucks. The nearest one is outlined.
+   - Drag the map to move it. Use the **Map / 3D** switch for a view of the racks as aisles and bays.
+
+### Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
 
 6. **Adjusting the Pallet List**
 
